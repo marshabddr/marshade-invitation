@@ -104,10 +104,12 @@
     margin: 12px auto 0;
     color: var(--deep-emerald);
     font-family: "Cormorant Garamond", serif;
-    font-size: clamp(2.65rem, 11.5vw, 4.75rem);
+    font-size: clamp(2.15rem, 8.8vw, 3.75rem);
     font-weight: 500;
-    line-height: .98;
+    line-height: 1.02;
     letter-spacing: -.035em;
+    overflow-wrap: break-word;
+    word-break: normal;
     text-shadow: 0 10px 30px rgba(18, 53, 47, .08);
 }
 
@@ -115,8 +117,9 @@
     margin: clamp(24px, 5vw, 32px) 0 0;
     color: var(--gold-ink, #8d7345);
     font-family: var(--font-arabic, "Noto Naskh Arabic", serif);
-    font-size: clamp(1.65rem, 7vw, 2.1rem);
-    font-weight: 500;
+    font-size: clamp(1.35rem, 5.4vw, 1.7rem);
+    font-style: normal;
+    font-weight: 400;
     line-height: 1.65;
     text-shadow: 0 8px 24px rgba(181, 154, 98, .1);
 }
@@ -125,8 +128,8 @@
     margin: clamp(16px, 3.6vw, 22px) 0 0;
     color: var(--deep-emerald);
     font-family: "Cormorant Garamond", serif;
-    font-size: clamp(1.65rem, 7vw, 2.25rem);
-    font-style: italic;
+    font-size: clamp(1.42rem, 5.7vw, 1.9rem);
+    font-style: normal;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -.015em;
@@ -198,8 +201,8 @@
     }
 
     .storybook .story-welcome__guest {
-        font-size: clamp(3.5rem, 4.35vw, 4.15rem);
-        white-space: nowrap;
+        font-size: clamp(2.85rem, 3.5vw, 3.4rem);
+        white-space: normal;
     }
 
     .storybook .story-welcome__message {
