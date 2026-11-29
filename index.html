@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="date-scene.css">
     <link rel="stylesheet" href="our-story.css">
     <link rel="stylesheet" href="gallery.css">
-    <link rel="stylesheet" href="location.css">
+    <link rel="stylesheet" href="location.css?v=20261118-1">
     <link rel="stylesheet" href="shortcut-nav.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></noscript>
@@ -783,9 +783,9 @@
                         <option value="not-attending">Tidak Hadir</option>
                     </select>
                     <div id="guestCountField" class="conditional-field" hidden>
-                        <label for="guestCount">Jumlah tamu</label>
+                        <label for="guestCount">Akan hadir berapa orang?</label>
                         <select id="guestCount" name="guests" disabled>
-                            <option value="">Pilih jumlah tamu</option>
+                            <option value="">Pilih jumlah yang akan hadir</option>
                             <option value="1">1 orang</option>
                             <option value="2">2 orang</option>
                         </select>
@@ -823,8 +823,8 @@
                 <h2 id="giftTitle">WEDDING GIFT</h2>
                 <p class="response-intro">Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami. Jika berkenan memberikan tanda kasih, kami menerimanya dengan penuh syukur.</p>
 
-                <div class="gift-composition" data-gift-envelope>
-                    <div class="gift-letter" id="giftLetter" aria-hidden="true">
+                <div class="gift-composition is-open" data-gift-envelope>
+                    <div class="gift-letter" id="giftLetter" aria-hidden="false">
                         <div class="gift-letter__heading">
                             <span class="gift-letter__thread" aria-hidden="true"></span>
                             <p class="brand-couple-inline">Untuk Puteri &amp; Ilham</p>
@@ -851,8 +851,7 @@
                             <p class="gift-panel__eyebrow">Kirim Kado</p>
                             <p class="gift-recipient-label">Penerima</p>
                             <p class="gift-recipient" data-gift-recipient-name></p>
-                            <button class="gift-address-toggle" type="button" data-gift-address-toggle aria-expanded="false" aria-controls="giftAddressDetails">Lihat Alamat Pengiriman</button>
-                            <div class="gift-address-details" id="giftAddressDetails" hidden>
+                            <div class="gift-address-details" id="giftAddressDetails">
                                 <address data-gift-shipping-address></address>
                                 <button class="gift-action" type="button" data-gift-copy-address>Salin Alamat</button>
                             </div>
@@ -868,7 +867,6 @@
                     </div>
                 </div>
 
-                <button class="gift-open-button" type="button" data-gift-open aria-expanded="false" aria-controls="giftLetter">Buka Amplop</button>
                 <p class="gift-feedback" data-gift-feedback role="status" aria-live="polite" aria-atomic="true"></p>
             </div>
         </section>
@@ -950,7 +948,7 @@
         <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
     </button>
 
-    <script src="gift.js"></script>
+    <script src="gift.js?v=20261129-1"></script>
     <script src="script.js"></script>
     <script src="shortcut-nav.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1"></script>

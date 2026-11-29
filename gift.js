@@ -49,15 +49,10 @@ function initWeddingGift(config) {
 
     section.dataset.giftInitialized = "true";
 
-    const envelope = section.querySelector("[data-gift-envelope]");
-    const letter = document.getElementById("giftLetter");
-    const openButton = section.querySelector("[data-gift-open]");
     const choiceButtons = Array.from(section.querySelectorAll("[data-gift-choice]"));
     const transferPanel = document.getElementById("giftTransferPanel");
     const shippingPanel = document.getElementById("giftShippingPanel");
     const accountList = section.querySelector("[data-gift-account-list]");
-    const addressToggle = section.querySelector("[data-gift-address-toggle]");
-    const addressDetails = document.getElementById("giftAddressDetails");
     const feedback = section.querySelector("[data-gift-feedback]");
     let feedbackTimer = null;
 
@@ -128,18 +123,6 @@ function initWeddingGift(config) {
         if (!copied) throw new Error("Clipboard unavailable");
     };
 
-    const closePanels = function () {
-        transferPanel.hidden = true;
-        shippingPanel.hidden = true;
-        addressDetails.hidden = true;
-        addressToggle.setAttribute("aria-expanded", "false");
-        addressToggle.textContent = "Lihat Alamat Pengiriman";
-        choiceButtons.forEach(function (button) {
-            button.setAttribute("aria-expanded", "false");
-            button.classList.remove("is-selected");
-        });
-    };
-
     const showPanel = function (name) {
         const showTransfer = name === "transfer";
         transferPanel.hidden = !showTransfer;
@@ -151,26 +134,10 @@ function initWeddingGift(config) {
         });
     };
 
-    openButton.addEventListener("click", function () {
-        const isOpen = envelope.classList.toggle("is-open");
-        document.body.classList.toggle("gift-envelope-open", isOpen);
-        openButton.setAttribute("aria-expanded", String(isOpen));
-        openButton.textContent = isOpen ? "Tutup Amplop" : "Buka Amplop";
-        letter.setAttribute("aria-hidden", String(!isOpen));
-        if (!isOpen) closePanels();
-    });
-
     choiceButtons.forEach(function (button) {
         button.addEventListener("click", function () {
             showPanel(button.dataset.giftChoice);
         });
-    });
-
-    addressToggle.addEventListener("click", function () {
-        const isExpanded = addressToggle.getAttribute("aria-expanded") === "true";
-        addressToggle.setAttribute("aria-expanded", String(!isExpanded));
-        addressToggle.textContent = isExpanded ? "Lihat Alamat Pengiriman" : "Sembunyikan Alamat Pengiriman";
-        addressDetails.hidden = isExpanded;
     });
 
     section.querySelectorAll("[data-gift-copy-account]").forEach(function (button) {

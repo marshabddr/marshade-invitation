@@ -97,6 +97,7 @@
 .storybook.world-camera-ready .world-location .venue-copy h3 em {
     margin: .12em 0 0 .24em;
     color: var(--muted-emerald);
+    font-style: normal;
     font-weight: 400;
 }
 

@@ -89,6 +89,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const wishButton = wishForm.querySelector('button[type="submit"]');
     const rsvpButtonLabel = rsvpButton.textContent;
     const wishButtonLabel = wishButton.textContent;
+    const wishList = document.getElementById('wishList');
+    const wishEmpty = document.getElementById('wishEmpty');
+    const wishLoadMore = document.createElement('button');
+    const initialWishCount = 2;
+    const additionalWishCount = 5;
+    let wishRecords = [];
+    let visibleWishCount = initialWishCount;
+
+    wishLoadMore.type = 'button';
+    wishLoadMore.className = 'wish-load-more';
+    wishLoadMore.textContent = 'Muat Lebih Banyak';
+    wishLoadMore.setAttribute('aria-controls', 'wishList');
+    wishLoadMore.hidden = true;
+    wishList.insertAdjacentElement('afterend', wishLoadMore);
 
     if (guest && guest.textContent.trim() !== 'Tamu Undangan') {
         rsvpName.value = guest.textContent.trim().slice(0, weddingResponseLimits.guestName);
@@ -133,42 +147,79 @@ document.addEventListener('DOMContentLoaded', function () {
         button.textContent = submitting ? 'Mengirim…' : label;
     }
 
-    function renderWishes(records) {
-        const list = document.getElementById('wishList');
-        const empty = document.getElementById('wishEmpty');
-        list.replaceChildren();
-        empty.hidden = records.length > 0;
-
-        records.forEach(record => {
-            if (!record || typeof record.guest_name !== 'string' || typeof record.message !== 'string') return;
-            const createdAt = typeof record.created_at === 'string' ? record.created_at : '';
-            const item = document.createElement('li');
-            const name = document.createElement('h3');
-            const text = document.createElement('p');
-            const timestamp = document.createElement('time');
-
-            name.textContent = record.guest_name.slice(0, weddingResponseLimits.guestName);
-            text.textContent = record.message.slice(0, weddingResponseLimits.wishMessage);
-            if (createdAt && Number.isFinite(Date.parse(createdAt))) {
-                timestamp.dateTime = createdAt;
-                timestamp.textContent = new Date(createdAt).toLocaleDateString('id-ID', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                });
-            }
-            item.append(name, text);
-            if (timestamp.textContent) item.append(timestamp);
-            list.append(item);
+    function normalizeWishRecords(records) {
+        const seen = new Set();
+        return records.filter(record => {
+            if (!record || typeof record.guest_name !== 'string' || typeof record.message !== 'string') return false;
+            const key = typeof record.id === 'string' && record.id
+                ? `id:${record.id}`
+                : `content:${record.guest_name}\u0000${record.message}\u0000${record.created_at || ''}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
         });
     }
 
+    function createWishItem(record, reveal) {
+        const createdAt = typeof record.created_at === 'string' ? record.created_at : '';
+        const item = document.createElement('li');
+        const name = document.createElement('h3');
+        const text = document.createElement('p');
+        const timestamp = document.createElement('time');
+
+        if (reveal) item.classList.add('wish-list__item--revealed');
+
+        name.textContent = record.guest_name.slice(0, weddingResponseLimits.guestName);
+        text.textContent = record.message.slice(0, weddingResponseLimits.wishMessage);
+        if (createdAt && Number.isFinite(Date.parse(createdAt))) {
+            timestamp.dateTime = createdAt;
+            timestamp.textContent = new Date(createdAt).toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        }
+        item.append(name, text);
+        if (timestamp.textContent) item.append(timestamp);
+        return item;
+    }
+
+    function updateWishLoadMore() {
+        const hasMore = visibleWishCount < wishRecords.length;
+        wishLoadMore.hidden = !hasMore;
+        wishLoadMore.setAttribute('aria-label', hasMore
+            ? `Muat maksimal ${Math.min(additionalWishCount, wishRecords.length - visibleWishCount)} ucapan berikutnya`
+            : 'Semua ucapan telah ditampilkan');
+    }
+
+    function renderWishes(records) {
+        wishRecords = normalizeWishRecords(records);
+        visibleWishCount = Math.min(initialWishCount, wishRecords.length);
+        wishList.replaceChildren();
+        wishEmpty.hidden = wishRecords.length > 0;
+        wishRecords.slice(0, visibleWishCount).forEach(record => {
+            wishList.append(createWishItem(record, false));
+        });
+        updateWishLoadMore();
+    }
+
+    function showMoreWishes() {
+        const nextVisibleCount = Math.min(visibleWishCount + additionalWishCount, wishRecords.length);
+        wishRecords.slice(visibleWishCount, nextVisibleCount).forEach(record => {
+            wishList.append(createWishItem(record, true));
+        });
+        visibleWishCount = nextVisibleCount;
+        updateWishLoadMore();
+    }
+
     async function refreshWishes() {
-        const empty = document.getElementById('wishEmpty');
-        empty.textContent = 'Memuat ucapan…';
-        empty.hidden = false;
+        wishEmpty.textContent = 'Memuat ucapan…';
+        wishEmpty.hidden = false;
+        wishLoadMore.hidden = true;
         const records = await responseStore.listWishes();
-        empty.textContent = 'Belum ada ucapan. Tuliskan doa pertama untuk perjalanan kami.';
+        wishEmpty.textContent = 'Belum ada ucapan. Tuliskan doa pertama untuk perjalanan kami.';
         renderWishes(records);
     }
+
+    wishLoadMore.addEventListener('click', showMoreWishes);
 
     attendance.addEventListener('change', updateCount);
     updateCount();
@@ -196,7 +247,8 @@ document.addEventListener('DOMContentLoaded', function () {
         wishButton.disabled = true;
         document.getElementById('localNotice').textContent = 'Layanan RSVP belum dikonfigurasi. Konfirmasi belum dapat dikirim.';
         document.getElementById('wishNotice').textContent = 'Layanan Ucapan & Doa belum dikonfigurasi. Ucapan belum dapat dikirim.';
-        document.getElementById('wishEmpty').textContent = 'Daftar ucapan akan tersedia setelah backend wedding dikonfigurasi.';
+        wishEmpty.textContent = 'Daftar ucapan akan tersedia setelah backend wedding dikonfigurasi.';
+        wishLoadMore.hidden = true;
         return;
     }
 
@@ -269,8 +321,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     refreshWishes().catch(error => {
         console.error('Wedding wishes could not be loaded.', error);
-        document.getElementById('wishEmpty').textContent = 'Daftar ucapan belum dapat dimuat. Silakan coba lagi.';
-        document.getElementById('wishEmpty').hidden = false;
+        wishEmpty.textContent = 'Daftar ucapan belum dapat dimuat. Silakan coba lagi.';
+        wishEmpty.hidden = false;
+        wishLoadMore.hidden = true;
         feedback('wishFeedback', 'Daftar ucapan belum dapat dimuat. Belum ada data yang diubah.', 'error');
     });
 });
