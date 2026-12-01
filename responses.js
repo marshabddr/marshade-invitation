@@ -91,18 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const wishButtonLabel = wishButton.textContent;
     const wishList = document.getElementById('wishList');
     const wishEmpty = document.getElementById('wishEmpty');
-    const wishLoadMore = document.createElement('button');
-    const initialWishCount = 2;
-    const additionalWishCount = 5;
-    let wishRecords = [];
-    let visibleWishCount = initialWishCount;
-
-    wishLoadMore.type = 'button';
-    wishLoadMore.className = 'wish-load-more';
-    wishLoadMore.textContent = 'Muat Lebih Banyak';
-    wishLoadMore.setAttribute('aria-controls', 'wishList');
-    wishLoadMore.hidden = true;
-    wishList.insertAdjacentElement('afterend', wishLoadMore);
+    let wishViewportObserver = null;
 
     if (guest && guest.textContent.trim() !== 'Tamu Undangan') {
         rsvpName.value = guest.textContent.trim().slice(0, weddingResponseLimits.guestName);
@@ -160,14 +149,12 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function createWishItem(record, reveal) {
+    function createWishItem(record) {
         const createdAt = typeof record.created_at === 'string' ? record.created_at : '';
         const item = document.createElement('li');
         const name = document.createElement('h3');
         const text = document.createElement('p');
         const timestamp = document.createElement('time');
-
-        if (reveal) item.classList.add('wish-list__item--revealed');
 
         name.textContent = record.guest_name.slice(0, weddingResponseLimits.guestName);
         text.textContent = record.message.slice(0, weddingResponseLimits.wishMessage);
@@ -182,44 +169,51 @@ document.addEventListener('DOMContentLoaded', function () {
         return item;
     }
 
-    function updateWishLoadMore() {
-        const hasMore = visibleWishCount < wishRecords.length;
-        wishLoadMore.hidden = !hasMore;
-        wishLoadMore.setAttribute('aria-label', hasMore
-            ? `Muat maksimal ${Math.min(additionalWishCount, wishRecords.length - visibleWishCount)} ucapan berikutnya`
-            : 'Semua ucapan telah ditampilkan');
+    function configureWishViewport() {
+        if (wishViewportObserver) wishViewportObserver.disconnect();
+        wishViewportObserver = null;
+        wishList.style.removeProperty('--wish-list-visible-height');
+
+        const firstTwoWishes = Array.from(wishList.children).slice(0, 2);
+        const isScrollable = wishList.children.length > 2;
+        wishList.classList.toggle('is-scrollable', isScrollable);
+        if (!isScrollable) return;
+
+        const measureFirstTwoWishes = () => {
+            const visibleHeight = firstTwoWishes.reduce((height, item) => height + item.offsetHeight, 0);
+            if (visibleHeight > 0) {
+                wishList.style.setProperty('--wish-list-visible-height', `${Math.ceil(visibleHeight)}px`);
+            }
+        };
+
+        window.requestAnimationFrame(measureFirstTwoWishes);
+        if ('ResizeObserver' in window) {
+            wishViewportObserver = new ResizeObserver(measureFirstTwoWishes);
+            firstTwoWishes.forEach(item => wishViewportObserver.observe(item));
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(measureFirstTwoWishes).catch(() => {});
+        }
     }
 
     function renderWishes(records) {
-        wishRecords = normalizeWishRecords(records);
-        visibleWishCount = Math.min(initialWishCount, wishRecords.length);
+        const wishRecords = normalizeWishRecords(records);
         wishList.replaceChildren();
+        wishList.scrollTop = 0;
         wishEmpty.hidden = wishRecords.length > 0;
-        wishRecords.slice(0, visibleWishCount).forEach(record => {
-            wishList.append(createWishItem(record, false));
+        wishRecords.forEach(record => {
+            wishList.append(createWishItem(record));
         });
-        updateWishLoadMore();
-    }
-
-    function showMoreWishes() {
-        const nextVisibleCount = Math.min(visibleWishCount + additionalWishCount, wishRecords.length);
-        wishRecords.slice(visibleWishCount, nextVisibleCount).forEach(record => {
-            wishList.append(createWishItem(record, true));
-        });
-        visibleWishCount = nextVisibleCount;
-        updateWishLoadMore();
+        configureWishViewport();
     }
 
     async function refreshWishes() {
         wishEmpty.textContent = 'Memuat ucapan…';
         wishEmpty.hidden = false;
-        wishLoadMore.hidden = true;
         const records = await responseStore.listWishes();
         wishEmpty.textContent = 'Belum ada ucapan. Tuliskan doa pertama untuk perjalanan kami.';
         renderWishes(records);
     }
-
-    wishLoadMore.addEventListener('click', showMoreWishes);
 
     attendance.addEventListener('change', updateCount);
     updateCount();
@@ -248,7 +242,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('localNotice').textContent = 'Layanan RSVP belum dikonfigurasi. Konfirmasi belum dapat dikirim.';
         document.getElementById('wishNotice').textContent = 'Layanan Ucapan & Doa belum dikonfigurasi. Ucapan belum dapat dikirim.';
         wishEmpty.textContent = 'Daftar ucapan akan tersedia setelah backend wedding dikonfigurasi.';
-        wishLoadMore.hidden = true;
         return;
     }
 
@@ -323,7 +316,6 @@ document.addEventListener('DOMContentLoaded', function () {
         console.error('Wedding wishes could not be loaded.', error);
         wishEmpty.textContent = 'Daftar ucapan belum dapat dimuat. Silakan coba lagi.';
         wishEmpty.hidden = false;
-        wishLoadMore.hidden = true;
         feedback('wishFeedback', 'Daftar ucapan belum dapat dimuat. Belum ada data yang diubah.', 'error');
     });
 });

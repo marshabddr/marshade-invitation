@@ -606,38 +606,31 @@ body.invitation-locked .hero-atmosphere::after{ animation-play-state:paused; }
 .form-feedback[data-state="error"]{ border-left:2px solid var(--muted-gold); padding-left:12px; }
 .wish-list-heading{ margin-top:44px; padding-top:25px; border-top:1px solid var(--w-border); font-family:'Cormorant Garamond',serif; font-size:24px; }
 .wish-empty{ margin-top:18px; font-size:13px; line-height:1.9; }
-.wish-list{ list-style:none; padding:0; margin:22px 0 0; text-align:left; }
+.wish-list{
+    list-style:none;
+    padding:0;
+    margin:22px 0 0;
+    text-align:left;
+    overflow-x:hidden;
+}
+.wish-list.is-scrollable{
+    max-height:var(--wish-list-visible-height, 420px);
+    padding-right:clamp(7px, 2vw, 12px);
+    overflow-y:auto;
+    overscroll-behavior-y:auto;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(181,154,98,.62) rgba(181,154,98,.08);
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+}
+.wish-list.is-scrollable::-webkit-scrollbar{ width:6px; }
+.wish-list.is-scrollable::-webkit-scrollbar-track{ background:rgba(181,154,98,.08); border-radius:999px; }
+.wish-list.is-scrollable::-webkit-scrollbar-thumb{ background:rgba(181,154,98,.62); border-radius:999px; }
+.wish-list.is-scrollable::-webkit-scrollbar-thumb:hover{ background:rgba(181,154,98,.82); }
 .wish-list li{ padding:22px 0; border-bottom:1px solid var(--w-border); overflow-wrap:anywhere; }
 .wish-list h3{ font-family:'Cormorant Garamond',serif; font-size:25px; line-height:1.3; font-weight:500; margin:0 0 10px; }
 .wish-list p{ font-size:14px; line-height:1.9; white-space:pre-wrap; }
 .wish-list time{ display:block; margin-top:12px; font-size:10px; line-height:1.6; }
-.wish-load-more{
-    box-sizing:border-box;
-    display:inline-flex;
-    min-height:44px;
-    align-items:center;
-    justify-content:center;
-    margin:24px auto 0;
-    padding:10px 20px;
-    border:1px solid rgba(181,154,98,.72);
-    border-radius:999px;
-    background:rgba(181,154,98,.06);
-    color:var(--soft-ivory);
-    font:500 10px/1.5 'Poppins',sans-serif;
-    letter-spacing:.12em;
-    text-transform:uppercase;
-    transition:background-color .25s ease, border-color .25s ease, color .25s ease;
-}
-.wish-load-more[hidden]{ display:none !important; }
-.wish-load-more:hover{ background:rgba(181,154,98,.14); border-color:var(--muted-gold); }
-.wish-load-more:focus-visible{ outline:2px solid var(--soft-ivory); outline-offset:4px; }
-.storybook.world-camera-ready .wish-load-more{ color:var(--deep-emerald); }
-.storybook.world-camera-ready .wish-load-more:focus-visible{ outline-color:var(--deep-emerald); }
-.wish-list__item--revealed{ animation:wishListReveal .4s cubic-bezier(.22,.61,.36,1) both; }
-@keyframes wishListReveal{
-    from{ opacity:0; transform:translateY(6px); }
-    to{ opacity:1; transform:none; }
-}
 .closing.response-section{ background:linear-gradient(var(--muted-emerald), var(--deep-emerald)); color:var(--soft-ivory); padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
 .closing-rule{ display:block; width:56px; height:1px; margin:0 auto 36px; background:linear-gradient(90deg, transparent, var(--muted-gold), transparent); }
 .closing-message{ font-size:14px; line-height:2; }
@@ -646,8 +639,4 @@ body.invitation-locked .hero-atmosphere::after{ animation-play-state:paused; }
 .closing #closingNames span{ font-family:'Great Vibes',cursive; color:var(--muted-gold); }
 .closing footer{ margin-top:64px; font-size:10px; line-height:1.8; letter-spacing:.1em; color:var(--muted-gold); }
 @media(min-width:768px){ .response-section{ padding:90px max(72px, env(safe-area-inset-right)) 90px max(72px, env(safe-area-inset-left)); } }
-@media(prefers-reduced-motion:reduce){
-    .response-section .response-button,
-    .wish-load-more{ transition:none; }
-    .wish-list__item--revealed{ animation:none; }
-}
+@media(prefers-reduced-motion:reduce){ .response-section .response-button{ transition:none; } }
